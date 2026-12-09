@@ -1,0 +1,33 @@
+.progress-meter {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-1);
+  flex: 0 1 280px;
+  min-width: 200px;
+}
+
+.progress-meter__text {
+  font-size: var(--font-size-sm);
+  font-weight: var(--font-weight-semibold);
+}
+
+.progress-meter__track {
+  height: var(--size-progress);
+  background-color: var(--color-bg-subtle);
+  border: var(--border-width) solid var(--color-border);
+  border-radius: var(--radius-pill);
+  overflow: hidden;
+}
+
+.progress-meter__fill {
+  display: block;
+  height: 100%;
+  background-color: var(--color-fill-strong);
+  transition: width var(--motion-duration-slow) var(--motion-easing);
+}
+
+@media (max-width: 600px) {
+  .progress-meter {
+    flex: 1 1 100%;
+  }
+}

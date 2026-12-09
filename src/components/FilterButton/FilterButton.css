@@ -1,0 +1,21 @@
+.filter-button {
+  gap: var(--space-2);
+}
+
+.filter-button--active,
+.filter-button--active:hover {
+  background-color: var(--color-fill-strong);
+  color: var(--color-text-on-strong);
+  transform: translate(var(--press-offset), var(--press-offset));
+  box-shadow: var(--shadow-pressed) var(--color-shadow);
+  /* Overrides .button's transition wholesale (same specificity, later), so all four properties are restated. */
+  transition:
+    transform var(--motion-duration-base) var(--motion-easing),
+    box-shadow var(--motion-duration-fast) var(--motion-easing),
+    background-color var(--motion-duration-base) var(--motion-easing),
+    color var(--motion-duration-base) var(--motion-easing);
+}
+
+.filter-button__count {
+  opacity: var(--opacity-count);
+}

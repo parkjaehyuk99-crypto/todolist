@@ -1,0 +1,95 @@
+.step-nav {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+  margin-top: var(--space-3);
+  min-width: 0;
+}
+
+.step-nav__label {
+  font-size: var(--font-size-sm);
+  font-weight: var(--font-weight-semibold);
+  letter-spacing: var(--letter-spacing-wide);
+  text-transform: uppercase;
+  color: var(--color-text-muted);
+}
+
+.step-nav__progress {
+  height: var(--size-progress-thin);
+  background-color: var(--color-border-subtle);
+  border-radius: var(--radius-pill);
+  overflow: hidden;
+}
+
+.step-nav__progress-fill {
+  display: block;
+  height: 100%;
+  background-color: var(--color-fill-strong);
+  transition: width var(--motion-duration-slow) var(--motion-easing);
+}
+
+.step-nav__list {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-1);
+}
+
+.step-nav__button {
+  display: grid;
+  grid-template-columns: var(--size-step-index) auto 1fr;
+  align-items: center;
+  gap: var(--space-2);
+  width: 100%;
+  min-height: var(--size-touch);
+  padding: 0 var(--space-2);
+  background: none;
+  border: 0;
+  border-radius: var(--radius-sm);
+  text-align: left;
+  cursor: pointer;
+}
+
+.step-nav__index {
+  display: grid;
+  place-items: center;
+  width: var(--size-step-index);
+  height: var(--size-step-index);
+  border: var(--border-width) solid var(--color-border);
+  border-radius: var(--radius-round);
+  font-size: var(--font-size-sm);
+  font-weight: var(--font-weight-semibold);
+  transition:
+    background-color var(--motion-duration-base) var(--motion-easing),
+    color var(--motion-duration-base) var(--motion-easing);
+}
+
+.step-nav__item--current .step-nav__index {
+  background-color: var(--color-fill-strong);
+  color: var(--color-text-on-strong);
+}
+
+.step-nav__check {
+  width: var(--size-icon-sm);
+  height: var(--size-icon-sm);
+}
+
+.step-nav__name {
+  font-weight: var(--font-weight-medium);
+}
+
+.step-nav__item--current .step-nav__name {
+  font-weight: var(--font-weight-bold);
+}
+
+.step-nav__value {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-size: var(--font-size-sm);
+  color: var(--color-text-muted);
+}
+
+.step-nav__value--empty {
+  font-style: italic;
+}

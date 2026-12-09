@@ -1,0 +1,78 @@
+.theme-switch {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex: none;
+  min-width: var(--size-touch);
+  min-height: var(--size-touch);
+  padding: 0;
+  background: none;
+  border: 0;
+  cursor: pointer;
+}
+
+.theme-switch__track {
+  display: flex;
+  align-items: center;
+  width: var(--switch-width);
+  height: var(--switch-height);
+  padding: var(--switch-inset);
+  background-color: var(--color-bg-surface);
+  border: var(--border-width) solid var(--color-border);
+  border-radius: var(--radius-pill);
+  box-shadow: var(--shadow-sm) var(--color-shadow);
+  transition:
+    background-color var(--motion-duration-base) var(--motion-easing),
+    border-color var(--motion-duration-base) var(--motion-easing),
+    box-shadow var(--motion-duration-fast) var(--motion-easing);
+}
+
+.theme-switch:active .theme-switch__track {
+  box-shadow: var(--shadow-pressed) var(--color-shadow);
+}
+
+.theme-switch__thumb {
+  display: grid;
+  place-items: center;
+  width: var(--switch-thumb);
+  height: var(--switch-thumb);
+  background-color: var(--color-fill-strong);
+  color: var(--color-text-on-strong);
+  border-radius: var(--radius-round);
+  transition:
+    transform var(--motion-duration-base) var(--motion-easing),
+    background-color var(--motion-duration-base) var(--motion-easing);
+}
+
+.theme-switch--on .theme-switch__thumb {
+  transform: translateX(var(--switch-travel));
+}
+
+.theme-switch__icon {
+  grid-area: 1 / 1;
+  width: var(--size-icon-sm);
+  height: var(--size-icon-sm);
+  transition:
+    opacity var(--motion-duration-base) var(--motion-easing),
+    transform var(--motion-duration-base) var(--motion-easing);
+}
+
+.theme-switch__icon--sun {
+  opacity: 1;
+  transform: rotate(0deg);
+}
+
+.theme-switch__icon--moon {
+  opacity: 0;
+  transform: rotate(-90deg);
+}
+
+.theme-switch--on .theme-switch__icon--sun {
+  opacity: 0;
+  transform: rotate(90deg);
+}
+
+.theme-switch--on .theme-switch__icon--moon {
+  opacity: 1;
+  transform: rotate(0deg);
+}

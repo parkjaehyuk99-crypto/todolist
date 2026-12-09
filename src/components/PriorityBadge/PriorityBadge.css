@@ -1,0 +1,26 @@
+.priority-badge {
+  display: inline-block;
+  padding: 2px var(--space-2);
+  border: var(--border-width) solid var(--color-border);
+  border-radius: var(--radius-sm);
+  font-size: var(--font-size-sm);
+  font-weight: var(--font-weight-semibold);
+  line-height: var(--line-height-base);
+}
+
+.priority-badge--high {
+  background-color: var(--color-fill-strong);
+  color: var(--color-text-on-strong);
+}
+
+.priority-badge--middle {
+  background-color: transparent;
+  border-style: solid;
+}
+
+.priority-badge--low {
+  background-color: var(--color-bg-subtle);
+  color: var(--color-text-muted);
+  border-style: dashed;
+  border-color: var(--color-text-muted);
+}

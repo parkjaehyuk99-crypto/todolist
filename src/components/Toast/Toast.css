@@ -1,0 +1,50 @@
+/* inverted surface: re-map semantic tokens to the opposite theme (keep in sync with Composer.css) */
+.toast {
+  --color-bg-surface: var(--color-inverse-bg-surface);
+  --color-bg-subtle: var(--color-inverse-bg-subtle);
+  --color-text: var(--color-inverse-text);
+  --color-text-muted: var(--color-inverse-text-muted);
+  --color-text-on-strong: var(--color-inverse-text-on-strong);
+  --color-fill-strong: var(--color-inverse-fill-strong);
+  --color-border: var(--color-inverse-border);
+  --color-border-subtle: var(--color-inverse-border-subtle);
+  --color-shadow: var(--color-inverse-shadow);
+  --color-focus-ring: var(--color-inverse-focus-ring);
+  background-color: var(--color-bg-surface);
+  color: var(--color-text);
+  position: fixed;
+  bottom: var(--space-4);
+  left: 50%;
+  z-index: 10;
+  display: flex;
+  align-items: center;
+  gap: var(--space-4);
+  max-width: calc(100vw - 32px);
+  padding: var(--space-2) var(--space-4);
+  border: var(--border-width-thin) solid var(--color-border);
+  border-radius: var(--radius-sm);
+  box-shadow: var(--shadow-md) var(--color-shadow-soft);
+  transform: translate(-50%, calc(100% + var(--space-4)));
+  opacity: 0;
+  visibility: hidden;
+  transition:
+    transform var(--motion-duration-base) var(--motion-easing),
+    opacity var(--motion-duration-base) var(--motion-easing),
+    visibility 0s linear var(--motion-duration-base);
+}
+
+.toast--visible {
+  transform: translate(-50%, 0);
+  opacity: 1;
+  visibility: visible;
+  transition-delay: 0s;
+}
+
+.toast__text {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+.toast__action {
+  flex: none;
+}

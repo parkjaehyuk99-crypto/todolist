@@ -1,0 +1,12 @@
+.task-list {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: var(--space-4);
+  margin-top: var(--space-4);
+}
+
+@media (min-width: 760px) {
+  .task-list {
+    grid-template-columns: 1fr 1fr;
+  }
+}
