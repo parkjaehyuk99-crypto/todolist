@@ -1,14 +1,16 @@
 import { cx } from '../../lib/cx.js';
+import { useI18n } from '../../hooks/useI18n.js';
 import { SunIcon, MoonIcon } from '../Icons/Icons.jsx';
 import './ThemeSwitch.css';
 
 export default function ThemeSwitch({ checked, onChange }) {
+  const { t } = useI18n();
   return (
     <button
       type="button"
       role="switch"
       aria-checked={checked}
-      aria-label="Dark mode"
+      aria-label={t('themeSwitch.aria')}
       className={cx('theme-switch', checked && 'theme-switch--on')}
       onClick={() => onChange(!checked)}
     >

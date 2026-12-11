@@ -1,15 +1,12 @@
 import { todayYmd, dateLabel } from './date.js';
-import { PRIORITY_LABEL } from './tasks.js';
+import { DEFAULT_LANG, translator } from './i18n.js';
 
-export const OPTIONAL_STEPS = [
-  { id: 'details', label: 'Details' },
-  { id: 'deadline', label: 'Deadline' },
-  { id: 'meta', label: 'Category & Priority' },
-];
-export const STEP_LABELS = { title: 'Title', details: 'Details', deadline: 'Deadline', meta: 'Category & Priority' };
+// 라벨은 사전에 있다(t('step.<id>')). 여기는 순서가 있는 id 목록일 뿐이다.
+export const OPTIONAL_STEPS = ['details', 'deadline', 'meta'];
 export const EMPTY_VALUES = { title: '', detail: '', date: '', time: '', category: 'Personal', priority: 'middle' };
 export const initialComposer = { values: EMPTY_VALUES, selected: [], stepIndex: 0, editingId: null, error: '' };
-export const TITLE_ERROR = 'Give it a title first.';
+// 값이 곧 메시지 키다. 화면에 뿌릴 때 Composer가 t(error)로 번역한다.
+export const TITLE_ERROR = 'composer.error.title';
 
 export const COMPOSER_ACTIONS = {
   SET_FIELD: 'SET_FIELD',
@@ -22,14 +19,15 @@ export const COMPOSER_ACTIONS = {
   RESET: 'RESET',
 };
 
-export const getFlow = selected => ['title', ...OPTIONAL_STEPS.map(s => s.id).filter(id => selected.includes(id))];
+export const getFlow = selected => ['title', ...OPTIONAL_STEPS.filter(id => selected.includes(id))];
 export const currentStep = state => getFlow(state.selected)[state.stepIndex];
 export const isLastStep = state => state.stepIndex === getFlow(state.selected).length - 1;
 
-export function primaryLabel(state) {
-  if (state.stepIndex === 0 && state.selected.length === 0) return state.editingId ? 'SAVE!' : 'ADD!';
-  if (!isLastStep(state)) return 'NEXT!';
-  return state.editingId ? 'SAVE!' : 'LIST UP!';
+export function primaryLabel(state, lang = DEFAULT_LANG) {
+  const t = translator(lang);
+  if (state.stepIndex === 0 && state.selected.length === 0) return t(state.editingId ? 'composer.primary.save' : 'composer.primary.add');
+  if (!isLastStep(state)) return t('composer.primary.next');
+  return t(state.editingId ? 'composer.primary.save' : 'composer.primary.listUp');
 }
 
 export function stepsWithValues(task) {
@@ -60,27 +58,31 @@ export function buildTaskFields(state, base = new Date()) {
   return effectiveValues(state, base);
 }
 
-export function draftMeta(state, base = new Date()) {
+export function draftMeta(state, base = new Date(), lang = DEFAULT_LANG) {
+  const t = translator(lang);
   const v = effectiveValues(state, base);
-  return [v.category, PRIORITY_LABEL[v.priority], dateLabel(v.date, v.time)].filter(Boolean).join(' · ');
+  return [t(`category.${v.category}`), t(`priority.${v.priority}.badge`), dateLabel(v.date, v.time, lang)]
+    .filter(Boolean)
+    .join(' · ');
 }
 
-export function stepSummary(id, values) {
+export function stepSummary(id, values, lang = DEFAULT_LANG) {
+  const t = translator(lang);
   switch (id) {
     case 'title': {
-      const t = values.title.trim();
-      return t ? { text: t, empty: false } : { text: 'No title yet', empty: true };
+      const text = values.title.trim();
+      return text ? { text, empty: false } : { text: t('summary.title.empty'), empty: true };
     }
     case 'details': {
-      const t = values.detail.trim();
-      return t ? { text: t, empty: false } : { text: 'No details', empty: true };
+      const text = values.detail.trim();
+      return text ? { text, empty: false } : { text: t('summary.details.empty'), empty: true };
     }
     case 'deadline': {
-      const t = dateLabel(values.date || (values.time ? todayYmd() : ''), values.time);
-      return t ? { text: t, empty: false } : { text: 'No deadline', empty: true };
+      const text = dateLabel(values.date || (values.time ? todayYmd() : ''), values.time, lang);
+      return text ? { text, empty: false } : { text: t('summary.deadline.empty'), empty: true };
     }
     default:
-      return { text: `${values.category} · ${PRIORITY_LABEL[values.priority]}`, empty: false };
+      return { text: `${t(`category.${values.category}`)} · ${t(`priority.${values.priority}.badge`)}`, empty: false };
   }
 }
 
@@ -101,7 +103,7 @@ export function composerReducer(state, action) {
     case COMPOSER_ACTIONS.TOGGLE_STEP: {
       const has = state.selected.includes(action.id);
       const toggled = has ? state.selected.filter(s => s !== action.id) : [...state.selected, action.id];
-      const selected = OPTIONAL_STEPS.map(s => s.id).filter(id => toggled.includes(id));
+      const selected = OPTIONAL_STEPS.filter(id => toggled.includes(id));
       const max = getFlow(selected).length - 1;
       return { ...state, selected, stepIndex: Math.min(state.stepIndex, max) };
     }

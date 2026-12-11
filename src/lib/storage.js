@@ -1,6 +1,7 @@
 import { migrateV1, normalizeTasks, seedTasks } from './tasks.js';
+import { DEFAULT_LANG, normalizeLang } from './i18n.js';
 
-export const KEYS = { tasks: 'todo-v2.tasks', theme: 'todo-v2.theme', legacy: 'todos' };
+export const KEYS = { tasks: 'todo-v2.tasks', theme: 'todo-v2.theme', lang: 'todo-v2.lang', legacy: 'todos' };
 
 export function safeGet(k) {
   try {
@@ -18,7 +19,7 @@ export function safeSet(k, v) {
   }
 }
 
-export function loadTasks(read = safeGet, base = new Date()) {
+export function loadTasks(read = safeGet, base = new Date(), lang = DEFAULT_LANG) {
   try {
     const raw = read(KEYS.tasks);
     if (raw == null) {
@@ -28,12 +29,12 @@ export function loadTasks(read = safeGet, base = new Date()) {
       } catch {
         /* 깨진 구버전 데이터는 무시한다 */
       }
-      return seedTasks(base);
+      return seedTasks(base, lang);
     }
     const arr = JSON.parse(raw);
-    return Array.isArray(arr) ? normalizeTasks(arr) : seedTasks(base);
+    return Array.isArray(arr) ? normalizeTasks(arr) : seedTasks(base, lang);
   } catch {
-    return seedTasks(base);
+    return seedTasks(base, lang);
   }
 }
 
@@ -50,3 +51,15 @@ export function loadTheme(read = safeGet) {
 }
 
 export const saveTheme = (t, write = safeSet) => write(KEYS.theme, t);
+
+export function loadLang(read = safeGet) {
+  let v = null;
+  try {
+    v = read(KEYS.lang);
+  } catch {
+    v = null;
+  }
+  return normalizeLang(v);
+}
+
+export const saveLang = (l, write = safeSet) => write(KEYS.lang, l);

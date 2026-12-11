@@ -1,5 +1,6 @@
 import { bucket, uid } from './tasks.js';
 import { loadTasks } from './storage.js';
+import { DEFAULT_LANG, translator } from './i18n.js';
 
 export const ACTIONS = {
   ADD: 'ADD',
@@ -12,7 +13,11 @@ export const ACTIONS = {
   SET_FILTER: 'SET_FILTER',
 };
 
-export const initTasksState = (load = loadTasks) => ({ tasks: load(), filter: 'all', undo: null });
+export const initTasksState = (load = loadTasks, lang = DEFAULT_LANG) => ({
+  tasks: load(undefined, undefined, lang),
+  filter: 'all',
+  undo: null,
+});
 
 const nextFilter = (filter, task, now) => (filter !== 'all' && bucket(task, now) !== filter ? 'all' : filter);
 
@@ -46,7 +51,13 @@ export function tasksReducer(state, action) {
       return {
         ...state,
         tasks: state.tasks.filter((_, i) => i !== index),
-        undo: { id: uid(), message: `Deleted "${task.title}"`, items: [{ task, index }], active: true },
+        // 언어는 action에 실려 온다. 리듀서는 여전히 순수하고, lang이 없으면 영어다.
+        undo: {
+          id: uid(),
+          message: translator(action.lang ?? DEFAULT_LANG)('undo.deleted', { title: task.title }),
+          items: [{ task, index }],
+          active: true,
+        },
       };
     }
     case ACTIONS.CLEAR_SAMPLES: {
@@ -58,7 +69,12 @@ export function tasksReducer(state, action) {
       return {
         ...state,
         tasks: state.tasks.filter(t => !t.sample),
-        undo: { id: uid(), message: `Cleared ${items.length} sample tasks`, items, active: true },
+        undo: {
+          id: uid(),
+          message: translator(action.lang ?? DEFAULT_LANG)('undo.cleared', { count: items.length }),
+          items,
+          active: true,
+        },
       };
     }
     case ACTIONS.UNDO: {

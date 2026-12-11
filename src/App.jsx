@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import { cx } from './lib/cx.js';
 import { createTask, isMissed, neighborId } from './lib/tasks.js';
 import { prefersReducedMotion } from './lib/motion.js';
@@ -8,7 +8,10 @@ import { useMediaQuery } from './hooks/useMediaQuery.js';
 import { useTasks } from './hooks/useTasks.js';
 import { useComposer } from './hooks/useComposer.js';
 import { useTheme } from './hooks/useTheme.js';
+import { useLang } from './hooks/useLang.js';
+import { LangContext } from './hooks/useI18n.js';
 import ThemeSwitch from './components/ThemeSwitch/ThemeSwitch.jsx';
+import LangSwitch from './components/LangSwitch/LangSwitch.jsx';
 import Composer from './components/Composer/Composer.jsx';
 import FilterBar from './components/FilterBar/FilterBar.jsx';
 import ProgressMeter from './components/ProgressMeter/ProgressMeter.jsx';
@@ -24,8 +27,11 @@ export default function App() {
   // 여기서 한 번만 구독한다. 카드마다 구독하면 TaskCard 수만큼 리스너가 붙는다.
   const isMobile = useMediaQuery(MOBILE_QUERY);
   const theme = useTheme();
+  const { lang, t, toggle: toggleLang } = useLang();
+  // 언어가 바뀔 때만 새 객체를 만든다. translator(lang)가 캐시라 t도 같이 안정적이다.
+  const i18n = useMemo(() => ({ lang, t }), [lang, t]);
   const composer = useComposer();
-  const tasks = useTasks(now);
+  const tasks = useTasks(now, lang);
   const { filter, undo, visible, counts, hasTasks, hasSamples } = tasks;
   const bannerRef = useRef(null);
   const [focusRequest, setFocusRequest] = useState(null);
@@ -54,10 +60,10 @@ export default function App() {
     const existing = id ? tasks.tasks.find(t => t.id === id) : null;
     if (existing) {
       tasks.update(id, fields);
-      announce(`Saved "${fields.title}"`);
+      announce(t('live.saved', { title: fields.title }));
     } else {
       tasks.add(createTask(fields, Date.now()));
-      announce(`Added "${fields.title}"`);
+      announce(t('live.added', { title: fields.title }));
     }
   };
 
@@ -100,7 +106,7 @@ export default function App() {
     if (!undo) return;
     const first = [...undo.items].sort((a, b) => a.index - b.index)[0]?.task.id;
     tasks.undo();
-    announce('Restored');
+    announce(t('live.restored'));
     if (first) setFocusRequest({ id: first, part: 'checkbox', nonce: Date.now() });
   };
 
@@ -112,48 +118,59 @@ export default function App() {
     if (!wasEditingSample) composer.focusCurrent();
   };
 
+  // 언어 전환은 리렌더만 일으킨다. key를 바꿔 언마운트시키면 열린 메뉴와 포커스가 날아간다.
+  const handleToggleLang = () => {
+    toggleLang();
+    announce(t('live.lang'));
+  };
+
   return (
-    <div className="app">
-      <div className="app__frame">
-        <header className="app__header">
-          <h1 className="app__title">
-            TODO list <StarIcon className="app__title-star" />
-          </h1>
-          <ThemeSwitch checked={theme.isDark} onChange={theme.toggle} />
-        </header>
-        <hr className="app__rule" />
-        <Composer
-          ref={bannerRef}
-          composer={composer}
-          compact={hasTasks}
-          onCommit={handleCommit}
-          onCancelEdit={handleCancelEdit}
-        />
-        <section className={cx('app__board', hasTasks && 'app__board--compact')} aria-labelledby="board-title">
-          <h2 id="board-title" className="sr-only">Your tasks</h2>
-          <div className="app__toolbar">
-            <FilterBar filter={filter} counts={counts} onChange={tasks.setFilter} />
-            <ProgressMeter done={counts.done} total={counts.all} />
-          </div>
-          {hasSamples && <SampleNote onClear={handleClearSamples} />}
-          {visible.length ? (
-            <TaskList
-              tasks={visible}
-              now={now}
-              editingId={editingId}
-              focusRequest={focusRequest}
-              isMobile={isMobile}
-              onToggle={handleToggle}
-              onEdit={handleEdit}
-              onDelete={handleDelete}
-            />
-          ) : (
-            <EmptyState filter={filter} />
-          )}
-        </section>
+    <LangContext.Provider value={i18n}>
+      <div className="app">
+        <div className="app__frame">
+          <header className="app__header">
+            <h1 className="app__title">
+              {t('app.title')} <StarIcon className="app__title-star" />
+            </h1>
+            <div className="app__controls">
+              <LangSwitch onToggle={handleToggleLang} />
+              <ThemeSwitch checked={theme.isDark} onChange={theme.toggle} />
+            </div>
+          </header>
+          <hr className="app__rule" />
+          <Composer
+            ref={bannerRef}
+            composer={composer}
+            compact={hasTasks}
+            onCommit={handleCommit}
+            onCancelEdit={handleCancelEdit}
+          />
+          <section className={cx('app__board', hasTasks && 'app__board--compact')} aria-labelledby="board-title">
+            <h2 id="board-title" className="sr-only">{t('app.boardTitle')}</h2>
+            <div className="app__toolbar">
+              <FilterBar filter={filter} counts={counts} onChange={tasks.setFilter} />
+              <ProgressMeter done={counts.done} total={counts.all} />
+            </div>
+            {hasSamples && <SampleNote onClear={handleClearSamples} />}
+            {visible.length ? (
+              <TaskList
+                tasks={visible}
+                now={now}
+                editingId={editingId}
+                focusRequest={focusRequest}
+                isMobile={isMobile}
+                onToggle={handleToggle}
+                onEdit={handleEdit}
+                onDelete={handleDelete}
+              />
+            ) : (
+              <EmptyState filter={filter} />
+            )}
+          </section>
+        </div>
+        <Toast message={undo?.message ?? ''} visible={!!undo?.active} onUndo={handleUndo} />
+        <p className="sr-only" aria-live="polite">{announcement}</p>
       </div>
-      <Toast message={undo?.message ?? ''} visible={!!undo?.active} onUndo={handleUndo} />
-      <p className="sr-only" aria-live="polite">{announcement}</p>
-    </div>
+    </LangContext.Provider>
   );
 }

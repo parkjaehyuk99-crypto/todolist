@@ -2,6 +2,8 @@
 *,*::before,*::after{box-sizing:border-box}
 [hidden]{display:none!important}
 html{-webkit-text-size-adjust:100%}
+/* 한국어는 기본값에서 글자 단위로 끊겨 어절이 깨진다. keep-all이 어절 단위로 끊는다. */
+html[lang="ko"]{word-break:keep-all}
 body{margin:0;padding:var(--space-4);background-color:var(--color-bg-page);color:var(--color-text);font-family:var(--font-family);font-size:var(--font-size-md);line-height:var(--line-height-base);transition:background-color var(--motion-duration-base) var(--motion-easing),color var(--motion-duration-base) var(--motion-easing)}
 h1,h2,h3,p,ol,ul,fieldset{margin:0}
 ul,ol{padding:0;list-style:none}

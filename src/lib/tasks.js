@@ -1,22 +1,13 @@
 import { dayOffset, dueMs, dateLabel, formatRemaining } from './date.js';
+import { DEFAULT_LANG, translator } from './i18n.js';
 
+// 저장되는 값은 항상 이 영어 id다. 화면에 뿌릴 때만 t('category.<id>')로 번역한다.
+// 번역된 문자열을 저장하면 normalizeTasks의 화이트리스트에 걸려 전부 'Personal'로 초기화된다.
 export const CATEGORIES = ['Work', 'Personal', 'Study', 'Home'];
 export const PRIORITIES = ['high', 'middle', 'low'];
 export const PRIORITY_RANK = { high: 0, middle: 1, low: 2 };
-export const PRIORITY_LABEL = { high: 'HIGH', middle: 'MIDDLE', low: 'LOW' };
-export const PRIORITY_TEXT = { high: 'High', middle: 'Middle', low: 'Low' };
-export const FILTERS = [
-  { id: 'all', label: 'ALL' },
-  { id: 'active', label: 'ACTIVE' },
-  { id: 'done', label: 'DONE' },
-  { id: 'missed', label: 'MISSED' },
-];
-export const EMPTY_MESSAGES = {
-  all: 'All clear. Enjoy your free time!',
-  active: 'Nothing active right now. Add something above!',
-  done: "Nothing checked off yet. You've got this!",
-  missed: 'No missed deadlines. Nice timing!',
-};
+// 라벨은 사전에만 있다. 여기 상수들은 id 목록일 뿐이다.
+export const FILTERS = ['all', 'active', 'done', 'missed'];
 
 export const uid = () => Date.now().toString(36) + Math.random().toString(36).slice(2, 6);
 
@@ -52,13 +43,14 @@ export function sortTasks(tasks, now = Date.now()) {
   });
 }
 
-export function dueLabel(t, now = Date.now()) {
-  if (t.done) return { text: 'Done', overdue: false };
-  const due = dueMs(t);
-  if (due === null) return { text: 'No deadline', overdue: false };
-  const label = dateLabel(t.date, t.time);
-  if (due < now) return { text: `Overdue · ${label}`, overdue: true };
-  return { text: `${label} · ${formatRemaining(due - now)}`, overdue: false };
+export function dueLabel(task, now = Date.now(), lang = DEFAULT_LANG) {
+  const t = translator(lang);
+  if (task.done) return { text: t('due.done'), overdue: false };
+  const due = dueMs(task);
+  if (due === null) return { text: t('due.none'), overdue: false };
+  const label = dateLabel(task.date, task.time, lang);
+  if (due < now) return { text: t('due.overdue', { label }), overdue: true };
+  return { text: t('due.upcoming', { label, remaining: formatRemaining(due - now, lang) }), overdue: false };
 }
 
 export function neighborId(list, id) {
@@ -82,20 +74,21 @@ export const createTask = (fields, now = Date.now()) => ({
   sample: false,
 });
 
-export function seedTasks(base = new Date()) {
+export function seedTasks(base = new Date(), lang = DEFAULT_LANG) {
   const now = base.getTime();
+  const t = translator(lang);
   const rows = [
-    { title: 'Submit quarterly report', category: 'Work', priority: 'high', date: dayOffset(1, base), time: '10:00', detail: 'Final numbers from the finance sheet' },
-    { title: 'Pay electricity bill', category: 'Home', priority: 'middle', date: dayOffset(-1, base), time: '21:00', detail: 'Due date was yesterday' },
-    { title: 'Read chapter 4 of Clean Code', category: 'Study', priority: 'low', date: dayOffset(3, base), time: '20:00', detail: '' },
-    { title: 'Call mom', category: 'Personal', priority: 'middle', date: dayOffset(0, base), time: '23:30', detail: '' },
-    { title: 'Morning run 5km', category: 'Personal', priority: 'low', date: dayOffset(0, base), time: '07:00', detail: '', done: true },
-    { title: 'Grocery shopping', category: 'Home', priority: 'high', date: '', time: '', detail: 'Milk, eggs, coffee beans' },
+    { key: 'report', category: 'Work', priority: 'high', date: dayOffset(1, base), time: '10:00', detail: true },
+    { key: 'bill', category: 'Home', priority: 'middle', date: dayOffset(-1, base), time: '21:00', detail: true },
+    { key: 'book', category: 'Study', priority: 'low', date: dayOffset(3, base), time: '20:00', detail: false },
+    { key: 'mom', category: 'Personal', priority: 'middle', date: dayOffset(0, base), time: '23:30', detail: false },
+    { key: 'run', category: 'Personal', priority: 'low', date: dayOffset(0, base), time: '07:00', detail: false, done: true },
+    { key: 'grocery', category: 'Home', priority: 'high', date: '', time: '', detail: true },
   ];
   return rows.map((r, i) => ({
     id: uid(),
-    title: r.title,
-    detail: r.detail,
+    title: t(`seed.${r.key}.title`),
+    detail: r.detail ? t(`seed.${r.key}.detail`) : '',
     date: r.date,
     time: r.time,
     category: r.category,

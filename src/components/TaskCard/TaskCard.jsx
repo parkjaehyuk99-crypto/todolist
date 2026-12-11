@@ -2,6 +2,7 @@ import { useEffect, useRef, useState } from 'react';
 import { cx } from '../../lib/cx.js';
 import { dueLabel, isMissed } from '../../lib/tasks.js';
 import { LEAVE_MS, prefersReducedMotion } from '../../lib/motion.js';
+import { useI18n } from '../../hooks/useI18n.js';
 import PriorityBadge from '../PriorityBadge/PriorityBadge.jsx';
 import { CheckIcon, MoreIcon, PencilIcon, TrashIcon } from '../Icons/Icons.jsx';
 import './TaskCard.css';
@@ -9,12 +10,13 @@ import './TaskCard.css';
 // 인라인 행(넓은 화면)과 모바일 메뉴 패널 양쪽에서 같은 버튼 모양을 쓴다.
 // 아이콘 옆 텍스트 라벨은 메뉴에서만 렌더한다.
 function ActionButton({ buttonRef, modifier, Icon, label, title, withLabel, onClick }) {
+  const { t } = useI18n();
   return (
     <button
       ref={buttonRef}
       type="button"
       className={cx('task-card__action', modifier)}
-      aria-label={`${label} "${title}"`}
+      aria-label={t('taskCard.action.aria', { label, title })}
       onClick={onClick}
     >
       <Icon className="task-card__action-icon" />
@@ -24,6 +26,7 @@ function ActionButton({ buttonRef, modifier, Icon, label, title, withLabel, onCl
 }
 
 export default function TaskCard({ task, now, editing, focusRequest, isMobile, onToggle, onEdit, onDelete }) {
+  const { lang, t } = useI18n();
   const [leaving, setLeaving] = useState(false);
   const [menuOpen, setMenuOpen] = useState(false);
   const checkboxRef = useRef(null);
@@ -37,7 +40,7 @@ export default function TaskCard({ task, now, editing, focusRequest, isMobile, o
 
   const done = task.done;
   const missed = isMissed(task, now);
-  const due = dueLabel(task, now);
+  const due = dueLabel(task, now, lang);
   const overdue = due.overdue;
   // 값이 결정적이라 트리거와 패널을 묶는 데 useId가 필요 없다.
   const panelId = `task-card-menu-${task.id}`;
@@ -163,7 +166,7 @@ export default function TaskCard({ task, now, editing, focusRequest, isMobile, o
           type="checkbox"
           className="task-card__checkbox"
           checked={task.done}
-          aria-label={`Mark "${task.title}" as ${task.done ? 'not done' : 'done'}`}
+          aria-label={t(task.done ? 'taskCard.toggle.notDone' : 'taskCard.toggle.done', { title: task.title })}
           onChange={e => {
             if (!leaving) onToggle(task.id, e.target.checked);
           }}
@@ -178,7 +181,7 @@ export default function TaskCard({ task, now, editing, focusRequest, isMobile, o
           <PriorityBadge priority={task.priority} />
         </div>
         <p className="task-card__meta">
-          <span className="task-card__category">{task.category}</span>
+          <span className="task-card__category">{t(`category.${task.category}`)}</span>
           <span className="task-card__separator" aria-hidden="true"> · </span>
           <span className={cx('task-card__due', overdue && 'task-card__due--overdue')}>
             {overdue && <span aria-hidden="true">! </span>}
@@ -193,7 +196,7 @@ export default function TaskCard({ task, now, editing, focusRequest, isMobile, o
             ref={menuRef}
             type="button"
             className="task-card__action task-card__menu"
-            aria-label={`Actions for "${task.title}"`}
+            aria-label={t('taskCard.menu', { title: task.title })}
             aria-expanded={menuOpen}
             aria-controls={panelId}
             onClick={() => {
@@ -213,7 +216,7 @@ export default function TaskCard({ task, now, editing, focusRequest, isMobile, o
                 buttonRef={editRef}
                 modifier="task-card__action--edit"
                 Icon={PencilIcon}
-                label="Edit"
+                label={t('taskCard.edit')}
                 title={task.title}
                 withLabel
                 onClick={handleMenuEdit}
@@ -222,7 +225,7 @@ export default function TaskCard({ task, now, editing, focusRequest, isMobile, o
                 buttonRef={deleteRef}
                 modifier="task-card__action--delete"
                 Icon={TrashIcon}
-                label="Delete"
+                label={t('taskCard.delete')}
                 title={task.title}
                 withLabel
                 onClick={handleMenuDelete}
@@ -236,7 +239,7 @@ export default function TaskCard({ task, now, editing, focusRequest, isMobile, o
             buttonRef={editRef}
             modifier="task-card__action--edit"
             Icon={PencilIcon}
-            label="Edit"
+            label={t('taskCard.edit')}
             title={task.title}
             onClick={() => {
               if (!leaving) onEdit(task);
@@ -246,7 +249,7 @@ export default function TaskCard({ task, now, editing, focusRequest, isMobile, o
             buttonRef={deleteRef}
             modifier="task-card__action--delete"
             Icon={TrashIcon}
-            label="Delete"
+            label={t('taskCard.delete')}
             title={task.title}
             onClick={startDelete}
           />

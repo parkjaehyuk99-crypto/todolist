@@ -1,0 +1,76 @@
+.lang-switch {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex: none;
+  min-width: var(--size-touch);
+  min-height: var(--size-touch);
+  padding: 0;
+  background: none;
+  border: 0;
+  cursor: pointer;
+}
+
+.lang-switch__track {
+  position: relative;
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  align-items: center;
+  width: var(--switch-lang-width);
+  height: var(--switch-height);
+  padding: var(--switch-inset);
+  background-color: var(--color-bg-surface);
+  border: var(--border-width) solid var(--color-border);
+  border-radius: var(--radius-pill);
+  box-shadow: var(--shadow-sm) var(--color-shadow);
+  transition:
+    background-color var(--motion-duration-base) var(--motion-easing),
+    border-color var(--motion-duration-base) var(--motion-easing),
+    box-shadow var(--motion-duration-fast) var(--motion-easing);
+}
+
+.lang-switch:active .lang-switch__track {
+  box-shadow: var(--shadow-pressed) var(--color-shadow);
+}
+
+.lang-switch__option {
+  position: relative;
+  z-index: 1;
+  text-align: center;
+  font-size: var(--font-size-xs);
+  font-weight: var(--font-weight-bold);
+  letter-spacing: var(--letter-spacing-button);
+  line-height: var(--line-height-tight);
+  color: var(--color-text-muted);
+  transition: color var(--motion-duration-base) var(--motion-easing);
+}
+
+.lang-switch__thumb {
+  position: absolute;
+  top: var(--switch-inset);
+  left: var(--switch-inset);
+  width: var(--switch-lang-thumb);
+  height: calc(var(--switch-height) - 2 * var(--switch-inset) - 2 * var(--border-width));
+  background-color: var(--color-fill-strong);
+  border-radius: var(--radius-pill);
+  transition:
+    transform var(--motion-duration-base) var(--motion-easing),
+    background-color var(--motion-duration-base) var(--motion-easing);
+}
+
+/* EN이 기본값이라 첫 칸이 썸 위에 놓인다. */
+.lang-switch__option:first-child {
+  color: var(--color-text-on-strong);
+}
+
+.lang-switch--ko .lang-switch__option:first-child {
+  color: var(--color-text-muted);
+}
+
+.lang-switch--ko .lang-switch__option:last-child {
+  color: var(--color-text-on-strong);
+}
+
+.lang-switch--ko .lang-switch__thumb {
+  transform: translateX(var(--switch-lang-travel));
+}

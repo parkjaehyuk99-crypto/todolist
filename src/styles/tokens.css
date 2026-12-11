@@ -40,6 +40,9 @@
   --switch-thumb: 24px;
   --switch-inset: 3px;
   --switch-travel: calc(var(--switch-width) - var(--switch-thumb) - 2 * var(--switch-inset) - 2 * var(--border-width));
+  --switch-lang-width: 68px;
+  --switch-lang-thumb: 30px;
+  --switch-lang-travel: calc(var(--switch-lang-width) - var(--switch-lang-thumb) - 2 * var(--switch-inset) - 2 * var(--border-width));
 
   /* 모서리 반경 */
   --radius-xs: 4px;

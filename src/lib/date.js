@@ -1,3 +1,5 @@
+import { DATE_LOCALE, DEFAULT_LANG, translator } from './i18n.js';
+
 export const pad = n => String(n).padStart(2, '0');
 
 export const ymd = d => `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`;
@@ -21,17 +23,19 @@ export function dueMs(t) {
   return Number.isNaN(ms) ? null : ms;
 }
 
-export function dateLabel(date, time) {
+export function dateLabel(date, time, lang = DEFAULT_LANG) {
   if (!date) return time || '';
   const d = parseLocal(date, '');
   if (Number.isNaN(d.getTime())) return time || '';
-  const text = d.toLocaleDateString('en-US', { month: 'short', day: 'numeric' });
-  return time ? `${text}, ${time}` : text;
+  // 로케일을 생략하면 실행 환경 설정을 따라가므로 반드시 언어별 로케일을 넘긴다.
+  const text = d.toLocaleDateString(DATE_LOCALE[lang] ?? DATE_LOCALE[DEFAULT_LANG], { month: 'short', day: 'numeric' });
+  return time ? translator(lang)('date.dateTime', { date: text, time }) : text;
 }
 
-export function formatRemaining(ms) {
+export function formatRemaining(ms, lang = DEFAULT_LANG) {
+  const t = translator(lang);
   const m = Math.floor(ms / 60000);
-  if (m < 60) return `in ${Math.max(1, m)}m`;
-  if (m < 1440) return `in ${Math.floor(m / 60)}h`;
-  return `in ${Math.floor(m / 1440)}d`;
+  if (m < 60) return t('remaining.m', { n: Math.max(1, m) });
+  if (m < 1440) return t('remaining.h', { n: Math.floor(m / 60) });
+  return t('remaining.d', { n: Math.floor(m / 1440) });
 }

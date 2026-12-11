@@ -11,9 +11,18 @@
 
 .app__header {
   display: flex;
+  flex-wrap: wrap;
   justify-content: space-between;
   align-items: center;
   gap: var(--space-4);
+}
+
+/* margin-left:auto 덕분에 좁은 화면에서 줄바꿈이 나도 컨트롤이 오른쪽에 붙어 있는다. */
+.app__controls {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  margin-left: auto;
 }
 
 .app__title {

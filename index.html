@@ -11,7 +11,10 @@
   <link rel="apple-touch-icon" href="/todo-touch_ico.png">
   <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
   <link rel="preload" href="/fonts/PretendardVariable.woff2" as="font" type="font/woff2" crossorigin />
-  <script>try{var t=localStorage.getItem('todo-v2.theme');if(t==='light'||t==='dark')document.documentElement.dataset.theme=t}catch(e){}</script>
+  <!-- 언어 판정은 src/lib/i18n.js의 normalizeLang / detectLang를 손으로 복사한 것이다. 한쪽을 고치면 반드시 양쪽을 맞출 것. -->
+  <script>try{var t=localStorage.getItem('todo-v2.theme');if(t==='light'||t==='dark')document.documentElement.dataset.theme=t;
+var l=localStorage.getItem('todo-v2.lang');if(l!=='ko'&&l!=='en')l=(navigator.language||'').toLowerCase().indexOf('ko')===0?'ko':'en';
+document.documentElement.lang=l}catch(e){}</script>
 </head>
 <body>
   <div id="root"></div>

@@ -1,7 +1,7 @@
 import { useEffect, useReducer, useRef, useState } from 'react';
 import {
   COMPOSER_ACTIONS as A, buildTaskFields, composerReducer, currentStep as getCurrentStep,
-  getFlow, initialComposer, isLastStep, primaryLabel as getPrimaryLabel, TITLE_ERROR,
+  getFlow, initialComposer, isLastStep, TITLE_ERROR,
 } from '../lib/composer.js';
 
 export function useComposer() {
@@ -37,7 +37,6 @@ export function useComposer() {
     flow,
     currentStep,
     isLast,
-    primaryLabel: getPrimaryLabel(state),
     refs,
     setField: (name, value) => dispatch({ type: A.SET_FIELD, name, value }),
     toggleStep: id => dispatch({ type: A.TOGGLE_STEP, id }),

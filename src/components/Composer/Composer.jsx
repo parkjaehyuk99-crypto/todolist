@@ -1,6 +1,7 @@
 import { cx } from '../../lib/cx.js';
-import { CATEGORIES, PRIORITIES, PRIORITY_TEXT } from '../../lib/tasks.js';
-import { draftMeta } from '../../lib/composer.js';
+import { CATEGORIES, PRIORITIES } from '../../lib/tasks.js';
+import { draftMeta, primaryLabel } from '../../lib/composer.js';
+import { useI18n } from '../../hooks/useI18n.js';
 import Button from '../Button/Button.jsx';
 import StepNav from '../StepNav/StepNav.jsx';
 import StepPicker from '../StepPicker/StepPicker.jsx';
@@ -8,7 +9,8 @@ import { StarIcon } from '../Icons/Icons.jsx';
 import './Composer.css';
 
 export default function Composer({ ref, composer, compact, onCommit, onCancelEdit }) {
-  const { state, flow, currentStep, primaryLabel, refs } = composer;
+  const { lang, t } = useI18n();
+  const { state, flow, currentStep, refs } = composer;
   const { values, selected, stepIndex, editingId, error } = state;
   const editing = !!editingId;
   const title = values.title.trim();
@@ -38,20 +40,20 @@ export default function Composer({ ref, composer, compact, onCommit, onCancelEdi
     }
   };
 
-  const submitButton = <Button type="submit" variant="primary">{primaryLabel}</Button>;
+  const submitButton = <Button type="submit" variant="primary">{primaryLabel(state, lang)}</Button>;
 
   return (
-    <section ref={ref} className={cx('composer', compact && 'composer--compact')} aria-label="Add a task">
+    <section ref={ref} className={cx('composer', compact && 'composer--compact')} aria-label={t('composer.aria')}>
       <div className="composer__intro">
         <StarIcon className="composer__star" />
         {!compact && (
-          <p className="composer__tagline">Write down your daily routine and put your plans into action!</p>
+          <p className="composer__tagline">{t('composer.tagline')}</p>
         )}
-        <p className="composer__mode">{editing ? 'EDITING' : 'NEW TASK'}</p>
+        <p className="composer__mode">{t(editing ? 'composer.mode.editing' : 'composer.mode.new')}</p>
         <h2 className={cx('composer__draft-title', emptyTitle && 'composer__draft-title--empty')}>
-          {title || "What's next?"}
+          {title || t('composer.draftTitle.empty')}
         </h2>
-        <p className="composer__draft-meta">{draftMeta(state)}</p>
+        <p className="composer__draft-meta">{draftMeta(state, new Date(), lang)}</p>
         <StepNav flow={flow} stepIndex={stepIndex} values={values} onGo={composer.goTo} />
       </div>
       <form className="composer__panel composer__panel--inverse" noValidate onSubmit={handleSubmit} onKeyDown={handleKeyDown}>
@@ -59,7 +61,7 @@ export default function Composer({ ref, composer, compact, onCommit, onCancelEdi
           {currentStep === 'title' && (
             <>
               <div className="composer__row">
-                <label className="sr-only" htmlFor="composer-title">Task title</label>
+                <label className="sr-only" htmlFor="composer-title">{t('composer.label.title')}</label>
                 <input
                   id="composer-title"
                   ref={refs.title}
@@ -68,7 +70,7 @@ export default function Composer({ ref, composer, compact, onCommit, onCancelEdi
                   autoComplete="off"
                   aria-invalid={invalid || undefined}
                   aria-describedby="composer-message"
-                  placeholder={selected.length ? 'Title.. (Enter for next step)' : 'Title.. (Enter to add)'}
+                  placeholder={t(selected.length ? 'composer.placeholder.titleNext' : 'composer.placeholder.titleAdd')}
                   value={values.title}
                   onChange={e => composer.setField('title', e.target.value)}
                 />
@@ -79,14 +81,14 @@ export default function Composer({ ref, composer, compact, onCommit, onCancelEdi
           )}
           {currentStep === 'details' && (
             <div className="composer__row">
-              <label className="sr-only" htmlFor="composer-detail">Details</label>
+              <label className="sr-only" htmlFor="composer-detail">{t('composer.label.detail')}</label>
               <input
                 id="composer-detail"
                 ref={refs.details}
                 className="composer__input"
                 maxLength={200}
                 autoComplete="off"
-                placeholder="Details.."
+                placeholder={t('composer.placeholder.detail')}
                 value={values.detail}
                 onChange={e => composer.setField('detail', e.target.value)}
               />
@@ -96,7 +98,7 @@ export default function Composer({ ref, composer, compact, onCommit, onCancelEdi
           {currentStep === 'deadline' && (
             <div className="composer__row">
               <label className="composer__field">
-                <span className="composer__label">Date</span>
+                <span className="composer__label">{t('composer.label.date')}</span>
                 <input
                   ref={refs.deadline}
                   type="date"
@@ -106,7 +108,7 @@ export default function Composer({ ref, composer, compact, onCommit, onCancelEdi
                 />
               </label>
               <label className="composer__field">
-                <span className="composer__label">Time</span>
+                <span className="composer__label">{t('composer.label.time')}</span>
                 <input
                   type="time"
                   className="composer__input"
@@ -120,7 +122,7 @@ export default function Composer({ ref, composer, compact, onCommit, onCancelEdi
           {currentStep === 'meta' && (
             <div className="composer__row">
               <label className="composer__field">
-                <span className="composer__label">Category</span>
+                <span className="composer__label">{t('composer.label.category')}</span>
                 <select
                   ref={refs.meta}
                   className="composer__input composer__input--select"
@@ -128,12 +130,12 @@ export default function Composer({ ref, composer, compact, onCommit, onCancelEdi
                   onChange={e => composer.setField('category', e.target.value)}
                 >
                   {CATEGORIES.map(c => (
-                    <option key={c} value={c}>{c}</option>
+                    <option key={c} value={c}>{t(`category.${c}`)}</option>
                   ))}
                 </select>
               </label>
               <fieldset className="composer__priority">
-                <legend className="composer__label">Task Priority</legend>
+                <legend className="composer__label">{t('composer.label.priority')}</legend>
                 {PRIORITIES.map(p => (
                   <label key={p} className="composer__radio">
                     <input
@@ -144,7 +146,7 @@ export default function Composer({ ref, composer, compact, onCommit, onCancelEdi
                       checked={values.priority === p}
                       onChange={() => composer.setField('priority', p)}
                     />
-                    {PRIORITY_TEXT[p]}
+                    {t(`priority.${p}.text`)}
                   </label>
                 ))}
               </fieldset>
@@ -154,12 +156,12 @@ export default function Composer({ ref, composer, compact, onCommit, onCancelEdi
         </div>
         <div className="composer__footer">
           {stepIndex > 0 && (
-            <button type="button" className="composer__link" onClick={composer.back}>← Back</button>
+            <button type="button" className="composer__link" onClick={composer.back}>{t('composer.back')}</button>
           )}
           {editing && (
-            <button type="button" className="composer__link" onClick={cancel}>Cancel edit</button>
+            <button type="button" className="composer__link" onClick={cancel}>{t('composer.cancelEdit')}</button>
           )}
-          <p id="composer-message" className="composer__message" role="status" aria-live="polite">{error}</p>
+          <p id="composer-message" className="composer__message" role="status" aria-live="polite">{error && t(error)}</p>
         </div>
       </form>
     </section>
