@@ -2,7 +2,9 @@ import { useEffect, useRef, useState } from 'react';
 import { cx } from './lib/cx.js';
 import { createTask, isMissed, neighborId } from './lib/tasks.js';
 import { prefersReducedMotion } from './lib/motion.js';
+import { MOBILE_QUERY } from './lib/media.js';
 import { useNow } from './hooks/useNow.js';
+import { useMediaQuery } from './hooks/useMediaQuery.js';
 import { useTasks } from './hooks/useTasks.js';
 import { useComposer } from './hooks/useComposer.js';
 import { useTheme } from './hooks/useTheme.js';
@@ -19,6 +21,8 @@ import './App.css';
 
 export default function App() {
   const now = useNow();
+  // Subscribed once here, not per card: every TaskCard would otherwise add its own listener.
+  const isMobile = useMediaQuery(MOBILE_QUERY);
   const theme = useTheme();
   const composer = useComposer();
   const tasks = useTasks(now);
@@ -138,6 +142,7 @@ export default function App() {
               now={now}
               editingId={editingId}
               focusRequest={focusRequest}
+              isMobile={isMobile}
               onToggle={handleToggle}
               onEdit={handleEdit}
               onDelete={handleDelete}

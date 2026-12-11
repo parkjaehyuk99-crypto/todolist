@@ -49,6 +49,17 @@ export function PencilIcon({ className }) {
   );
 }
 
+export function MoreIcon({ className }) {
+  // Dots read cleaner as filled circles than as stroked ones, so this one skips `line`.
+  return (
+    <svg className={className} viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+      <circle cx="5" cy="12" r="1.6" />
+      <circle cx="12" cy="12" r="1.6" />
+      <circle cx="19" cy="12" r="1.6" />
+    </svg>
+  );
+}
+
 export function TrashIcon({ className }) {
   return (
     <svg className={className} {...line}>
