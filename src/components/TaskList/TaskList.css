@@ -5,7 +5,8 @@
   margin-top: var(--space-4);
 }
 
-@media (min-width: 760px) {
+/* wide only: at 768px two columns squeeze the card body to ~144px */
+@media (min-width: 900px) {
   .task-list {
     grid-template-columns: 1fr 1fr;
   }

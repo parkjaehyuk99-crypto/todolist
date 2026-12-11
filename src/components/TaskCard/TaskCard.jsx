@@ -22,8 +22,14 @@ export default function TaskCard({ task, now, editing, focusRequest, onToggle, o
 
   useEffect(() => {
     if (!focusRequest) return;
-    const target = { checkbox: checkboxRef, edit: editRef }[focusRequest.part];
-    target?.current?.focus({ preventScroll: true });
+    const el = { checkbox: checkboxRef, edit: editRef }[focusRequest.part]?.current;
+    if (!el) return;
+    // preventScroll keeps the page still; the edit button may sit outside the swipe
+    // pane though, so scroll it back into view explicitly or the focus ring is invisible.
+    el.focus({ preventScroll: true });
+    if (focusRequest.part === 'edit') {
+      el.scrollIntoView({ block: 'nearest', inline: 'nearest', behavior: prefersReducedMotion() ? 'auto' : 'smooth' });
+    }
   }, [focusRequest]);
 
   // Always call the latest onDelete: the timeout/unmount path outlives the render that created it.
@@ -68,57 +74,62 @@ export default function TaskCard({ task, now, editing, focusRequest, onToggle, o
       className={cx('task-card', done && 'task-card--done', missed && 'task-card--missed', editing && 'task-card--editing', leaving && 'task-card--leaving')}
       onAnimationEnd={handleAnimationEnd}
     >
-      <label className="task-card__check">
-        <input
-          ref={checkboxRef}
-          type="checkbox"
-          className="task-card__checkbox"
-          checked={task.done}
-          aria-label={`Mark "${task.title}" as ${task.done ? 'not done' : 'done'}`}
-          onChange={e => {
-            if (!leaving) onToggle(task.id, e.target.checked);
-          }}
-        />
-        <span className="task-card__box" aria-hidden="true">
-          <CheckIcon className="task-card__box-icon" />
-        </span>
-      </label>
-      <div className="task-card__body">
-        <div className="task-card__head">
-          <h3 className="task-card__title">{task.title}</h3>
-          <PriorityBadge priority={task.priority} />
+      {/* Mobile scrolls this pane sideways to reveal the actions; wider screens lay it out as a row. */}
+      <div className="task-card__pane">
+        <div className="task-card__main">
+          <label className="task-card__check">
+            <input
+              ref={checkboxRef}
+              type="checkbox"
+              className="task-card__checkbox"
+              checked={task.done}
+              aria-label={`Mark "${task.title}" as ${task.done ? 'not done' : 'done'}`}
+              onChange={e => {
+                if (!leaving) onToggle(task.id, e.target.checked);
+              }}
+            />
+            <span className="task-card__box" aria-hidden="true">
+              <CheckIcon className="task-card__box-icon" />
+            </span>
+          </label>
+          <div className="task-card__body">
+            <div className="task-card__head">
+              <h3 className="task-card__title">{task.title}</h3>
+              <PriorityBadge priority={task.priority} />
+            </div>
+            <p className="task-card__meta">
+              <span className="task-card__category">{task.category}</span>
+              <span className="task-card__separator" aria-hidden="true"> · </span>
+              <span className={cx('task-card__due', overdue && 'task-card__due--overdue')}>
+                {overdue && <span aria-hidden="true">! </span>}
+                {due.text}
+              </span>
+            </p>
+            {task.detail && <p className="task-card__detail" title={task.detail}>{task.detail}</p>}
+          </div>
         </div>
-        <p className="task-card__meta">
-          <span className="task-card__category">{task.category}</span>
-          <span className="task-card__separator" aria-hidden="true"> · </span>
-          <span className={cx('task-card__due', overdue && 'task-card__due--overdue')}>
-            {overdue && <span aria-hidden="true">! </span>}
-            {due.text}
-          </span>
-        </p>
-        {task.detail && <p className="task-card__detail" title={task.detail}>{task.detail}</p>}
-      </div>
-      <div className="task-card__actions">
-        <button
-          ref={editRef}
-          type="button"
-          className="task-card__action task-card__action--edit"
-          aria-label={`Edit "${task.title}"`}
-          onClick={() => {
-            if (!leaving) onEdit(task);
-          }}
-        >
-          <PencilIcon className="task-card__action-icon" />
-        </button>
-        <button
-          ref={deleteRef}
-          type="button"
-          className="task-card__action task-card__action--delete"
-          aria-label={`Delete "${task.title}"`}
-          onClick={startDelete}
-        >
-          <TrashIcon className="task-card__action-icon" />
-        </button>
+        <div className="task-card__actions">
+          <button
+            ref={editRef}
+            type="button"
+            className="task-card__action task-card__action--edit"
+            aria-label={`Edit "${task.title}"`}
+            onClick={() => {
+              if (!leaving) onEdit(task);
+            }}
+          >
+            <PencilIcon className="task-card__action-icon" />
+          </button>
+          <button
+            ref={deleteRef}
+            type="button"
+            className="task-card__action task-card__action--delete"
+            aria-label={`Delete "${task.title}"`}
+            onClick={startDelete}
+          >
+            <TrashIcon className="task-card__action-icon" />
+          </button>
+        </div>
       </div>
     </li>
   );

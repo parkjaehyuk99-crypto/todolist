@@ -186,9 +186,6 @@
 }
 
 .composer__footer {
-    position: absolute;
-    left: 0;
-    top: 0;
   display: flex;
   flex-wrap: wrap;
   align-items: center;
@@ -215,6 +212,9 @@
   color: var(--color-text);
 }
 
+/* Mobile stacks intro above the panel, so the intro is pure overhead before the
+   input. Collapse it to a one-line draft summary + StepNav: the step indicator is
+   the only cue for where you are in the optional-step flow, so it has to stay. */
 @media (max-width: 600px) {
   .composer {
     grid-template-columns: 1fr;
@@ -222,16 +222,25 @@
 
   .composer__intro,
   .composer__panel {
-    padding: var(--space-5);
-  }
-
-  .composer__star {
-    width: 32px;
-    height: 32px;
-  }
-
-  .composer--compact .composer__intro,
-  .composer--compact .composer__panel {
     padding: var(--space-4);
+  }
+
+  .composer__intro {
+    min-height: auto;
+    gap: var(--space-1);
+  }
+
+  .composer__star,
+  .composer__tagline {
+    display: none;
+  }
+
+  .composer__draft-title {
+    font-size: var(--font-size-md);
+  }
+
+  .composer__mode,
+  .composer__draft-meta {
+    font-size: var(--font-size-xs);
   }
 }

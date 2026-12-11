@@ -54,6 +54,19 @@
   --border-width-thick: 2px;
   --focus-ring-width: 3px;
   --focus-ring-offset: 3px;
+  /* outward reach of a focus ring: scroll containers need this much room or the ring is clipped */
+  --focus-ring-gutter: calc(var(--focus-ring-width) + var(--focus-ring-offset));
+
+  /* device safe areas (notch / home indicator). index.html sets viewport-fit=cover. */
+  --safe-top: env(safe-area-inset-top, 0px);
+  --safe-right: env(safe-area-inset-right, 0px);
+  --safe-bottom: env(safe-area-inset-bottom, 0px);
+  --safe-left: env(safe-area-inset-left, 0px);
+
+  /* breakpoints (reference only - media queries cannot read custom properties)
+     <= 600px  mobile : single column, swipe actions
+      > 600px  base   : two-column composer, inline card actions
+     >= 900px  wide   : two-column task list */
 
   /* font */
   --font-family: 'Pretendard', -apple-system, system-ui, sans-serif;

@@ -2,6 +2,8 @@
   max-width: var(--layout-max-width);
   margin: 0 auto;
   padding: var(--layout-frame-padding);
+  padding-right: calc(var(--layout-frame-padding) + var(--safe-right));
+  padding-left: calc(var(--layout-frame-padding) + var(--safe-left));
   background-color: var(--color-bg-surface);
   border: var(--border-width-thin) solid var(--color-border);
   box-shadow: var(--shadow-bottom) var(--color-shadow);
