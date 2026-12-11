@@ -1,4 +1,4 @@
-/* inverted surface: re-map semantic tokens to the opposite theme (keep in sync with Composer.css) */
+/* 반전 표면: 시맨틱 토큰을 반대 테마 값으로 다시 매핑한다 (Composer.css와 동기화 유지) */
 .toast {
   --color-bg-surface: var(--color-inverse-bg-surface);
   --color-bg-subtle: var(--color-inverse-bg-subtle);

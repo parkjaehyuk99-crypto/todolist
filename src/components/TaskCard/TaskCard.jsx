@@ -6,8 +6,8 @@ import PriorityBadge from '../PriorityBadge/PriorityBadge.jsx';
 import { CheckIcon, MoreIcon, PencilIcon, TrashIcon } from '../Icons/Icons.jsx';
 import './TaskCard.css';
 
-// One button shape for both places it is used: the inline row (wide screens) and the
-// mobile menu panel. Only the menu renders the text label next to the icon.
+// 인라인 행(넓은 화면)과 모바일 메뉴 패널 양쪽에서 같은 버튼 모양을 쓴다.
+// 아이콘 옆 텍스트 라벨은 메뉴에서만 렌더한다.
 function ActionButton({ buttonRef, modifier, Icon, label, title, withLabel, onClick }) {
   return (
     <button
@@ -39,18 +39,17 @@ export default function TaskCard({ task, now, editing, focusRequest, isMobile, o
   const missed = isMissed(task, now);
   const due = dueLabel(task, now);
   const overdue = due.overdue;
-  // Deterministic, so no useId is needed to tie the trigger to its panel.
+  // 값이 결정적이라 트리거와 패널을 묶는 데 useId가 필요 없다.
   const panelId = `task-card-menu-${task.id}`;
 
   useEffect(() => {
     if (!focusRequest) return;
-    // On mobile the edit button exists only while the menu is open, so the trigger stands in
-    // for it. App's fallback does not fire while the card is still visible, and focus would
-    // otherwise land on <body>.
+    // 모바일에서 수정 버튼은 메뉴가 열려 있을 때만 존재하므로 트리거가 그 역할을 대신한다.
+    // App의 폴백은 카드가 아직 보이는 동안에는 발동하지 않아서, 이게 없으면 포커스가 <body>로 떨어진다.
     const el = { checkbox: checkboxRef, edit: isMobile ? menuRef : editRef }[focusRequest.part]?.current;
     if (!el) return;
-    // preventScroll keeps the page still; starting an edit scrolls the page up to the composer
-    // though, so the card may be off-screen - scroll it back or the focus ring is invisible.
+    // preventScroll로 페이지를 고정한다. 다만 편집을 시작하면 Composer로 화면이 올라가 카드가
+    // 화면 밖일 수 있으므로, 다시 스크롤해 주지 않으면 포커스 링이 보이지 않는다.
     el.focus({ preventScroll: true });
     if (focusRequest.part === 'edit') {
       el.scrollIntoView({ block: 'nearest', inline: 'nearest', behavior: prefersReducedMotion() ? 'auto' : 'smooth' });
@@ -58,19 +57,19 @@ export default function TaskCard({ task, now, editing, focusRequest, isMobile, o
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [focusRequest]);
 
-  // Opening the menu moves focus to the first item; the browser scrolls it into view by itself.
+  // 메뉴가 열리면 첫 항목으로 포커스를 옮긴다. 화면 안으로 스크롤하는 건 브라우저가 알아서 한다.
   useEffect(() => {
     if (!menuOpen) return;
     editRef.current?.focus();
   }, [menuOpen]);
 
-  // Close paths 1 (outside pointer) and 2 (Escape), bound only while the menu is open.
-  // pointerdown fires before click, so tapping another card's trigger closes this menu first.
+  // 닫힘 경로 1(바깥 포인터)과 2(Escape). 메뉴가 열려 있는 동안에만 등록한다.
+  // pointerdown이 click보다 먼저라, 다른 카드의 트리거를 눌러도 이 메뉴가 먼저 닫힌다.
   useEffect(() => {
     if (!menuOpen) return undefined;
     const onPointerDown = e => {
       if (panelRef.current?.contains(e.target) || menuRef.current?.contains(e.target)) return;
-      // No focus restore here: the pointer is already on its way to another control.
+      // 여기서는 포커스를 되돌리지 않는다. 포인터가 이미 다른 컨트롤로 향하고 있다.
       setMenuOpen(false);
     };
     const onKeyDown = e => {
@@ -86,7 +85,7 @@ export default function TaskCard({ task, now, editing, focusRequest, isMobile, o
     };
   }, [menuOpen]);
 
-  // Always call the latest onDelete: the timeout/unmount path outlives the render that created it.
+  // 항상 최신 onDelete를 호출한다. 타임아웃·언마운트 경로는 그걸 만든 렌더보다 오래 살아남는다.
   useEffect(() => {
     onDeleteRef.current = onDelete;
   });
@@ -98,8 +97,8 @@ export default function TaskCard({ task, now, editing, focusRequest, isMobile, o
     onDeleteRef.current(task.id);
   };
 
-  // Unmounting mid-leave (e.g. a filter change) must still commit the delete, not silently cancel it.
-  // timerRef is set only while a leave animation is running, so StrictMode's mount probe does not trigger it.
+  // 퇴장 애니메이션 도중 언마운트돼도(예: 필터 변경) 삭제는 조용히 취소되지 않고 확정돼야 한다.
+  // timerRef는 퇴장 애니메이션이 도는 동안에만 설정되므로 StrictMode의 마운트 점검에는 걸리지 않는다.
   useEffect(
     () => () => {
       if (timerRef.current !== null) finish();
@@ -123,24 +122,24 @@ export default function TaskCard({ task, now, editing, focusRequest, isMobile, o
     if (e.target === e.currentTarget && e.animationName === 'task-card-leave') finish();
   };
 
-  // Close path 3: Tab out of the last item. The trigger counts as part of the widget here
-  // (as it does in path 1): focusing it must not close the panel, or its own click would
-  // toggle an already-closed menu straight back open.
+  // 닫힘 경로 3: 마지막 항목에서 Tab으로 빠져나갈 때. 여기서 트리거는 경로 1과 마찬가지로
+  // 위젯의 일부로 친다. 트리거에 포커스가 갔다고 패널을 닫아버리면, 뒤이은 클릭이
+  // 이미 닫힌 메뉴를 곧바로 다시 여는 토글이 돼버린다.
   const handlePanelBlur = e => {
     const next = e.relatedTarget;
     if (panelRef.current?.contains(next) || menuRef.current?.contains(next)) return;
     setMenuOpen(false);
   };
 
-  // The leaving card already blocks pointer events, but closing explicitly keeps a crisp
-  // menu from hovering over a card that is fading out.
+  // 퇴장 중인 카드는 이미 포인터 이벤트를 막지만, 명시적으로 닫아야
+  // 사라지는 카드 위에 또렷한 메뉴만 남는 장면을 피할 수 있다.
   const handleMenuDelete = () => {
     setMenuOpen(false);
     menuRef.current?.focus({ preventScroll: true });
     startDelete();
   };
 
-  // No focus restore: the composer takes focus right after, and its effect runs last.
+  // 포커스를 되돌리지 않는다. 곧바로 Composer가 포커스를 가져가고, 그 effect가 가장 나중에 실행된다.
   const handleMenuEdit = () => {
     setMenuOpen(false);
     onEdit(task);

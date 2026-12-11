@@ -14,7 +14,7 @@ export function safeSet(k, v) {
   try {
     globalThis.localStorage?.setItem(k, v);
   } catch {
-    /* storage unavailable: memory only */
+    /* 저장소를 못 쓰는 상황: 메모리에만 유지한다 */
   }
 }
 
@@ -26,7 +26,7 @@ export function loadTasks(read = safeGet, base = new Date()) {
         const old = JSON.parse(read(KEYS.legacy));
         if (Array.isArray(old) && old.length) return migrateV1(old, base.getTime());
       } catch {
-        /* ignore broken legacy data */
+        /* 깨진 구버전 데이터는 무시한다 */
       }
       return seedTasks(base);
     }

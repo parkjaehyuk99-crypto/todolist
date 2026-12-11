@@ -5,7 +5,7 @@
   margin-top: var(--space-4);
 }
 
-/* wide only: at 768px two columns squeeze the card body to ~144px */
+/* 넓은 화면 전용: 768px에서 2열로 가면 카드 본문이 약 144px까지 눌린다 */
 @media (min-width: 900px) {
   .task-list {
     grid-template-columns: 1fr 1fr;

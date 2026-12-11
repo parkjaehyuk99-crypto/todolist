@@ -1,5 +1,5 @@
 .task-card {
-  /* position: relative makes this the containing block for the mobile action menu */
+  /* position: relative가 모바일 액션 메뉴의 containing block을 여기로 만든다 */
   position: relative;
   display: grid;
   grid-template-columns: var(--size-touch) 1fr auto;
@@ -203,11 +203,11 @@
   height: var(--size-icon);
 }
 
-/* Mobile action menu. There is no @media here on purpose: React decides which of the
-   two action shapes to render (see TaskCard.jsx), so the CSS only has to describe them. */
+/* 모바일 액션 메뉴. 여기에 @media가 없는 건 의도한 것이다. 두 가지 액션 형태 중
+   무엇을 렌더할지는 React가 정하므로(TaskCard.jsx 참고), CSS는 각각을 기술만 하면 된다. */
 
 .task-card--menu-open {
-  /* lift the open card above the next one so the panel is not covered */
+  /* 열린 카드를 다음 카드 위로 올려 패널이 가려지지 않게 한다 */
   z-index: 1;
 }
 
@@ -216,7 +216,7 @@
 }
 
 .task-card__actions--menu {
-  /* anchored to the card's padding box: top padding (16) + trigger (44) + gap (4) */
+  /* 카드의 padding box 기준: 상단 패딩(16) + 트리거(44) + 간격(4) */
   position: absolute;
   top: calc(var(--space-4) + var(--size-touch) + var(--space-1));
   right: var(--space-4);

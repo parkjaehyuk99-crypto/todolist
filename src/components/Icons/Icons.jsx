@@ -50,7 +50,7 @@ export function PencilIcon({ className }) {
 }
 
 export function MoreIcon({ className }) {
-  // Dots read cleaner as filled circles than as stroked ones, so this one skips `line`.
+  // 점은 stroke보다 fill이 또렷해서 이 아이콘만 `line` 스프레드를 쓰지 않는다.
   return (
     <svg className={className} viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
       <circle cx="5" cy="12" r="1.6" />

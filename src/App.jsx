@@ -21,7 +21,7 @@ import './App.css';
 
 export default function App() {
   const now = useNow();
-  // Subscribed once here, not per card: every TaskCard would otherwise add its own listener.
+  // 여기서 한 번만 구독한다. 카드마다 구독하면 TaskCard 수만큼 리스너가 붙는다.
   const isMobile = useMediaQuery(MOBILE_QUERY);
   const theme = useTheme();
   const composer = useComposer();
@@ -34,7 +34,7 @@ export default function App() {
 
   const announce = text => setAnnouncement(text);
 
-  // Toast auto-dismiss: a new delete changes undo.id, which restarts the 5s timer.
+  // 토스트 자동 닫힘: 새로 삭제하면 undo.id가 바뀌고 5초 타이머가 다시 시작된다.
   useEffect(() => {
     if (!undo?.active) return undefined;
     const t = setTimeout(() => tasks.dismissUndo(undo.id), 5000);
@@ -42,7 +42,7 @@ export default function App() {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [undo?.id, undo?.active]);
 
-  // Runs after child effects: if the requested card is gone, fall back to the composer.
+  // 자식 effect 이후에 실행된다. 요청한 카드가 사라졌으면 Composer로 되돌린다.
   useEffect(() => {
     if (!focusRequest) return;
     if (!visible.some(t => t.id === focusRequest.id)) composer.focusCurrent();
@@ -79,7 +79,7 @@ export default function App() {
       if (wasEditing) composer.reset();
       setFocusRequest({ id: next, part: 'checkbox', nonce: Date.now() });
     } else if (wasEditing) {
-      // focusCurrent() would use the pre-reset step (its ref may be unmounted); focus the post-reset step instead.
+      // focusCurrent()는 초기화 이전 스텝을 쓰는데 그 ref는 이미 언마운트됐을 수 있다. 초기화 이후 스텝에 포커스를 준다.
       composer.reset({ focus: true });
     } else {
       composer.focusCurrent();

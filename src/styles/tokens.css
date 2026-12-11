@@ -1,6 +1,6 @@
-/* Layer 1: primitives and non-color tokens. Raw hex lives only in this file. */
+/* 1계층: 원시값과 색이 아닌 토큰들. raw hex는 오직 이 파일에만 존재한다. */
 :root {
-  /* raw gray scale (number = actual lightness, never remapped) */
+  /* 원시 그레이 스케일 (숫자 = 실제 명도, 절대 재매핑하지 않는다) */
   --color-gray-0: #ffffff;
   --color-gray-50: #f1f1f1;
   --color-gray-100: #e7e7e7;
@@ -15,7 +15,7 @@
   --color-gray-950: #151515;
   --color-gray-1000: #000000;
 
-  /* spacing */
+  /* 간격 */
   --space-1: 4px;
   --space-2: 8px;
   --space-3: 12px;
@@ -23,11 +23,11 @@
   --space-5: 24px;
   --space-6: 40px;
 
-  /* layout */
+  /* 레이아웃 */
   --layout-max-width: 1400px;
   --layout-frame-padding: clamp(16px, 4vw, 40px);
 
-  /* size */
+  /* 크기 */
   --size-touch: 44px;
   --size-checkbox: 26px;
   --size-icon: 20px;
@@ -41,33 +41,33 @@
   --switch-inset: 3px;
   --switch-travel: calc(var(--switch-width) - var(--switch-thumb) - 2 * var(--switch-inset) - 2 * var(--border-width));
 
-  /* radius */
+  /* 모서리 반경 */
   --radius-xs: 4px;
   --radius-sm: 6px;
   --radius-md: 10px;
   --radius-pill: 999px;
   --radius-round: 50%;
 
-  /* border */
+  /* 보더 */
   --border-width-thin: 1px;
   --border-width: 1.5px;
   --border-width-thick: 2px;
   --focus-ring-width: 3px;
   --focus-ring-offset: 3px;
 
-  /* device safe areas (notch / home indicator). index.html sets viewport-fit=cover. */
+  /* 기기 safe area (노치 / 홈 인디케이터). index.html에서 viewport-fit=cover를 설정한다. */
   --safe-top: env(safe-area-inset-top, 0px);
   --safe-right: env(safe-area-inset-right, 0px);
   --safe-bottom: env(safe-area-inset-bottom, 0px);
   --safe-left: env(safe-area-inset-left, 0px);
 
-  /* breakpoints (reference only - media queries cannot read custom properties)
-     the mobile one is also hand-copied into src/lib/media.js for JS-side branching
-     <= 600px  mobile : single column, menu actions (trigger + popover)
-      > 600px  base   : two-column composer, inline card actions
-     >= 900px  wide   : two-column task list */
+  /* 브레이크포인트 (참고용. 미디어쿼리는 커스텀 속성을 읽지 못한다)
+     모바일 값은 JS 쪽 분기를 위해 src/lib/media.js에도 손으로 복사해 두었다
+     <= 600px  모바일 : 1열, 메뉴형 액션 (트리거 + 팝오버)
+      > 600px  기본   : 2열 Composer, 인라인 카드 액션
+     >= 900px  넓음   : 2열 할 일 목록 */
 
-  /* font */
+  /* 폰트 */
   --font-family: 'Pretendard', -apple-system, system-ui, sans-serif;
   --font-size-xs: 0.75rem;
   --font-size-sm: 0.8125rem;
@@ -88,7 +88,7 @@
   --letter-spacing-button: 0.02em;
   --letter-spacing-wide: 0.08em;
 
-  /* shadow (shape only; the color is attached where it is used) */
+  /* 그림자 (형태만 정의한다. 색은 쓰는 곳에서 붙인다) */
   --shadow-sm: 3px 3px 0;
   --shadow-md: 4px 4px 0;
   --shadow-bottom: 0 4px 0;
@@ -97,14 +97,14 @@
   --press-offset: 2px;
   --hover-lift: -1px;
 
-  /* motion */
+  /* 모션 */
   --motion-duration-fast: 120ms;
   --motion-duration-base: 200ms;
   --motion-duration-slow: 320ms;
   --motion-easing: ease-in-out;
   --motion-offset: 8px;
 
-  /* opacity */
+  /* 불투명도 */
   --opacity-done: 0.55;
   --opacity-count: 0.8;
 }
@@ -119,13 +119,13 @@
 }
 
 /*
-  Layer 2: semantic tokens. Every semantic token points straight at a primitive
-  (no aliases between semantic tokens), because var() inside a custom property is
-  resolved where it is declared and then inherited.
-  The --color-inverse-* values are what the inverted surfaces (composer panel, toast)
-  re-map the semantic tokens to. They equal the opposite theme's column.
-  The inverse re-mapping (10 lines) is duplicated in Composer.css and Toast.css:
-  when you add a semantic token, update both.
+  2계층: 시맨틱 토큰. 모든 시맨틱 토큰은 원시값을 직접 가리킨다(시맨틱 토큰끼리
+  별칭을 두지 않는다). 커스텀 속성 안의 var()는 선언된 자리에서 해석된 뒤
+  상속되기 때문이다.
+  --color-inverse-* 값은 반전 표면(Composer 패널, 토스트)이 시맨틱 토큰을
+  다시 매핑할 대상이며, 반대 테마의 열과 같다.
+  이 반전 매핑 10줄은 Composer.css와 Toast.css에 중복돼 있다.
+  시맨틱 토큰을 추가하면 양쪽을 모두 고쳐야 한다.
 */
 :root,
 :root[data-theme="light"] {
@@ -188,7 +188,7 @@
   color-scheme: var(--color-scheme);
 }
 
-/* keep in sync with :root[data-theme="dark"] above */
+/* 위의 :root[data-theme="dark"]와 동기화 유지 */
 @media (prefers-color-scheme: dark) {
   :root:not([data-theme="light"]) {
     --color-bg-page: var(--color-gray-900);
